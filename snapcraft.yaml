@@ -1,0 +1,61 @@
+name: qt-transmission
+base: core24
+version: '4.1.4'
+platforms:
+  amd64:
+    build-on: [amd64]
+    build-for: [amd64]
+  arm64:
+    build-on: [arm64]
+    build-for: [arm64]
+summary: Download and share files over BitTorrent
+description: Transmission is a fast, easy, and free BitTorrent client. 
+grade: stable
+confinement: strict
+icon: hicolor_apps_scalable_transmission.svg
+
+apps:
+  qt-transmission:
+    command: usr/bin/transmission-qt
+    desktop: usr/share/applications/transmission-qt.desktop
+    common-id: com.transmissionbt.Transmission
+    environment:
+      HOME: $SNAP_USER_COMMON
+      QT_QPA_PLATFORMTHEME: xdgdesktopportal
+    extensions: [kde-neon-6]
+    plugs:
+      - home
+      - removable-media
+
+plugs:
+  shared-memory:
+    private: true
+
+layout:
+  /usr/share/transmission/translations:
+    symlink: $SNAP/usr/share/transmission/translations
+
+parts:
+  transmission-qt:
+    plugin: cmake
+    source: https://github.com/transmission/transmission.git
+    source-tag: $SNAPCRAFT_PROJECT_VERSION
+    build-packages:
+      - libcurl4-openssl-dev
+      - libssl-dev
+    cmake-parameters:
+      - -DCMAKE_INSTALL_PREFIX=/usr
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+      - -DENABLE_QT=ON
+      - -DENABLE_GTK=OFF
+      - -DENABLE_DAEMON=OFF
+      - -DENABLE_UTILS=OFF
+      - -DENABLE_TESTS=OFF
+      - -DENABLE_MAC=OFF
+      - -DINSTALL_DOC=OFF
+
+  dependencies:
+    after: [transmission-qt]
+    plugin: nil
+    stage-packages:
+      - libcurl4t64
