@@ -53,6 +53,9 @@ parts:
       - -DENABLE_TESTS=OFF
       - -DENABLE_MAC=OFF
       - -DINSTALL_DOC=OFF
+    override-build: |
+      craftctl default
+      sed -i 's/^Actions=Minimize;/&\nStartupWMClass=transmission-qt/' $CRAFT_PART_INSTALL/usr/share/applications/transmission-qt.desktop
 
   dependencies:
     after: [transmission-qt]
